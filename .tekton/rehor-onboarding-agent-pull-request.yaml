@@ -30,6 +30,10 @@ spec:
     value: dev-bot/Dockerfile.runner
   - name: path-context
     value: .
+  - name: hermetic
+    value: "true"
+  - name: prefetch-input
+    value: '[ {"type":"gomod","path":"dev-bot/proxy/executor"}, {"type":"pip","path":"dev-bot","requirements_files":["requirements.txt","requirements-tools.txt"],"requirements_build_files":["requirements-build.txt"],"binary":{}}, {"type":"npm","path":"dev-bot/coordinator"}, {"type":"npm","path":"dev-bot/opencode"}, {"type":"generic","path":"dev-bot"}, {"type":"rpm","path":"dev-bot"} ]'
   pipelineSpec:
     description: |
       This pipeline is ideal for building container images from a Containerfile while reducing network traffic.
