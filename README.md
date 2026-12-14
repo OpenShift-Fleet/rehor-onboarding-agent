@@ -10,7 +10,7 @@ Rehor bot instance for onboarding new teams to their own bot instances, built on
 4. **Follow the bot's instructions** — it will comment on the epic asking for details (instance name, target repos, workflow type, etc.) and guide you through three phases:
    - **Phase 1: Instance Setup** — bot scaffolds your instance repo and opens a PR
    - **Phase 2: Konflux CI/CD** — bot generates Konflux config and opens an MR
-   - **Phase 3: Deployment** — bot generates app-interface config and posts final manual steps
+   - **Phase 3: Dispatcher Setup** — bot finalizes the OpenCode profile, coordinates Tier-2 secret references, enrolls the profile, and verifies a dispatched run
 
 The bot tracks progress using `onboarding:*` labels on your epic. Reply to its comments in Jira to provide information or confirm steps — it will advance automatically.
 
@@ -23,14 +23,14 @@ cd rehor-onboarding-agent
 
 ## Submodule Update
 
-This native V2 migration pins `dev-bot` to **`e6b0fda738c71b8be694b8711cf32e53eee59c9b`**, the merged commit from [Rehor PR #582](https://github.com/OpenShift-Fleet/rehor/pull/582). Initialize the recorded gitlink rather than following the remote branch:
+`dev-bot` is pinned by this repository's gitlink. Initialize that exact commit rather than following the remote branch:
 
 ```bash
 git submodule update --init --recursive dev-bot
 git -C dev-bot rev-parse HEAD
 ```
 
-Review future gitlink updates with the matching configuration and image changes before recording a new pin.
+The onboarding scaffolder and runner image must use the same pinned core version. Review gitlink updates with matching profile/configuration and image changes; never use `git submodule update --remote` for a production pin.
 
 ## Native OpenCode configuration
 
@@ -68,7 +68,7 @@ See the shared [native V2 migration contract](dev-bot/docs/migrations/opencode-m
 | `onboarding-researcher` | `rehor-openai/gpt-6.1-sol` | `medium` | Read-only repository/stack investigation |
 | `onboarding-instance-scaffolder` | `rehor-openai/gpt-6.1-terra` | `medium` | Phase 1 context, generation, edits, checks, and explicitly assigned publication |
 | `onboarding-konflux-implementer` | `rehor-openai/gpt-6.1-terra` | `medium` | Phase 2 Konflux context, changes, checks, and explicitly assigned publication |
-| `onboarding-app-interface-implementer` | `rehor-openai/gpt-6.1-terra` | `medium` | Phase 3 app-interface context, changes, checks, and explicitly assigned publication |
+| `onboarding-app-interface-implementer` | `rehor-openai/gpt-6.1-terra` | `medium` | Explicitly assigned dispatcher enrollment or private Tier-2 provisioning, checks, and publication |
 | `onboarding-reviewer` | `rehor-openai/gpt-6.1-sol` | `medium` | Independent read-only review before publication |
 
 The coordinator supplies scoped briefs with workspace/output paths and a named owner for each external action, uses foreground tasks, and requests independent review before publication. After resolving review blockers, it may resume the implementer to publish reviewed changes and perform explicitly assigned relevant comments/memory updates. Workers gather context directly through Jira/memory/PR/MR/CI lookups; implementers may clone/branch and use skills, MCP, git, gh, and glab for assigned work. Researchers/reviewers retain edit denial and read-only scope, with Bash available for inspection and targeted checks. Workers report actions actually taken and their URLs; none may recursively delegate. The coordinator remains accountable for every required human-comment acknowledgment before recording it as addressed, end-of-cycle state/status bookkeeping, and the single-step limit. These roles inherit runner permissions and share the same runtime; they are not OS-isolated processes. No global permissions or shared runtime security boundaries are widened.
